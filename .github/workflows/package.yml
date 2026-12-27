@@ -1,32 +1,51 @@
 name: Package for local use
 
 on:
+  pull_request:
+    paths:
+      - index.html
+      - src/**
+      - scripts/**
+      - .github/workflows/package.yml
   release:
     types: [published]
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
-  package:
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Build the offline zip
-        run: python3 scripts/build_offline.py dist
+        run: |
+          python3 -m pip install packaging
+          python3 scripts/build_offline.py dist
       - uses: actions/upload-artifact@v4
         with:
           name: varlociraptor-inspect-local
           path: dist/varlociraptor-inspect-local.zip
-      - name: Attach the zip to the release
-        if: github.event_name == 'release'
-        uses: softprops/action-gh-release@v2
+
+  # Only this job can write to the repository, and it only runs for releases.
+  attach-to-release:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
         with:
-          files: dist/varlociraptor-inspect-local.zip
+          name: varlociraptor-inspect-local
+      - name: Attach the zip to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" \
+            varlociraptor-inspect-local.zip --clobber --repo "${{ github.repository }}"

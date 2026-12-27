@@ -19,7 +19,7 @@ This will immediately render the visualizations without needing to paste any VCF
 
 ## Run locally (offline)
 
-Each release has a zip file, `varlociraptor-inspect-local.zip`, that contains the app together with everything it needs to run (no internet connection is required, also not for the first start).
+Each release has a zip file, `varlociraptor-inspect-local.zip`, that contains the app together with everything it needs to run. The visualizations work without an internet connection (also on the first start). Only the optional chat feature needs internet access, because it loads a language model from a CDN.
 
 1. Download `varlociraptor-inspect-local.zip` from the [latest release](https://github.com/varlociraptor/varlociraptor-inspect/releases/latest) and unpack it.
 2. Start a local web server in the unpacked folder:
@@ -29,9 +29,11 @@ Each release has a zip file, `varlociraptor-inspect-local.zip`, that contains th
    ```
 3. Open <http://localhost:8000> in your browser.
 
-Opening `index.html` directly (a `file://` address) does not work, because browsers do not allow the app to load its files that way. Any other static web server works as well.
+Opening `index.html` directly (a `file://` address) does not work, because browsers do not allow the app to load its files that way. Any other static web server works as well. The "shareable link" of a record then points to the local address.
 
-To build the zip yourself, run `python3 scripts/build_offline.py` (needs `npm` and internet access). It is written to `dist/`.
+The zip also contains the licenses of the bundled components (`licenses/`).
+
+To build the zip yourself, run `python3 scripts/build_offline.py` (needs Python with the `packaging` package and internet access). It is written to `dist/`. The versions of stlite, Pyodide and all packages are taken from `index.html` and the requirements of stlite, so nothing has to be updated in the script.
 
 ## License
 

@@ -3,6 +3,7 @@ import re
 import tempfile
 from collections.abc import Mapping, Sequence
 from itertools import chain
+from pathlib import Path
 import hashlib
 import pysam
 import streamlit as st
@@ -84,10 +85,17 @@ def render_copy_link_button(query_string: str) -> None:
     try:
         import js  # type: ignore[import-not-found]
 
-        # Under stlite, Python runs in a Web Worker with its own blob: location,
-        # unrelated to the real page URL - use the known public deployment URL.
         _ = js  # confirms we're actually running under stlite
-        url = f"https://varlociraptor.github.io/varlociraptor-inspect/?{query_string}"
+        # Under stlite, Python runs in a Web Worker with its own blob: location,
+        # unrelated to the real page URL. index.html therefore passes the URL of the
+        # page in a file, so that a local copy of the app links to itself.
+        page_url = Path("src/page_url.txt")
+        base_url = (
+            page_url.read_text().strip()
+            if page_url.exists()
+            else "https://varlociraptor.github.io/varlociraptor-inspect/"
+        )
+        url = f"{base_url}?{query_string}"
     except ImportError:
         host = st.context.headers.get("Host", "localhost:8501")
         scheme = "http" if host.startswith(("localhost", "127.0.0.1")) else "https"
